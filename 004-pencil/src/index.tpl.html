@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一笔一笔：把照片用铅笔画给你看</title>
+<meta name="description" content="放一张照片进来，看它被铅笔一笔一笔画出来。照片只在你自己的设备里算，不会上传。">
+<style>
+:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#d9d5ca;--paper:#f8f5ed}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
+header b{font-size:18px;font-weight:600;letter-spacing:.01em}header a{color:var(--sub);text-decoration:none;font-size:14px}header a:hover{color:var(--ink)}nav{display:flex;gap:20px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 24px 28px;min-height:0}
+#drop{width:min(760px,100%);border:1.5px dashed var(--line);border-radius:22px;padding:72px 28px;text-align:center;transition:border-color .2s,background .2s}
+body.over #drop{border-color:var(--ink);background:#fffdf7}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.2;margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+#drop p{margin:0 auto 28px;color:var(--sub);max-width:34em;text-wrap:balance}
+button,.seg{font:inherit;border-radius:999px;border:1px solid var(--line);background:#fffdf7;color:var(--ink)}
+button{padding:9px 20px;cursor:pointer}button:hover{border-color:#a9a498}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#stage{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;min-height:0}
+canvas{display:block;max-width:100%;max-height:calc(100dvh - 268px);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 40px rgba(60,50,30,.10)}
+.seg{display:inline-flex;padding:3px}.seg button{border:0;background:none;padding:6px 14px;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#say{min-height:1.6em;color:var(--sub);font-size:14px;margin:0;text-align:center}
+body.on #drop{display:none}body.on #stage{display:flex}
+@media(max-width:600px){header{padding:14px 16px}main{padding:0 14px 20px}#drop{padding:48px 18px}canvas{max-height:calc(100dvh - 330px)}button{padding:9px 16px}}
+</style>
+</head>
+<body>
+<header><b data-t="name">一笔一笔</b><nav><a href="https://github.com/Renhuai123/304-video-styles" data-t="src">源代码</a><a href="https://ouranic.cn/?from=yibi">OURANIC</a></nav></header>
+<main>
+  <section id="drop"><h1 data-t="h">放一张照片进来</h1><p data-t="p">看它被铅笔一笔一笔画出来。照片只在你自己的设备里算，不会上传。</p><div class="row"><button class="main" id="pick" data-t="pick">选一张照片</button><button id="demo" data-t="demo">先看示例</button></div></section>
+  <section id="stage"><canvas id="c"></canvas><p id="say" role="status"></p>
+    <div class="row"><span class="seg" id="num" role="group" data-a="num"><button data-v="20000" data-t="n2">2 万笔</button><button data-v="60000" data-t="n6" aria-pressed="true">6 万笔</button><button data-v="200000" data-t="n20">20 万笔</button></span><span class="seg" id="dur" role="group" data-a="dur"><button data-v="10" data-t="d10">10 秒</button><button data-v="20" data-t="d20" aria-pressed="true">20 秒</button><button data-v="40" data-t="d40">40 秒</button></span></div>
+    <div class="row"><button id="again" data-t="again">再画一遍</button><button id="png" data-t="png">存成图片</button><button id="mp4" data-t="mp4">存成视频</button><button id="other" data-t="other">换一张</button></div></section>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module">
+/*CODE*/
+
+const EN = { name: 'yibi', src: 'Source', h: 'Add a photo', p: 'Watch it get drawn in pencil, one stroke at a time. Everything runs on your own device. Nothing is uploaded.', pick: 'Choose a photo', demo: 'See an example', n2: '20k strokes', n6: '60k strokes', n20: '200k strokes', d10: '10 s', d20: '20 s', d40: '40 s', again: 'Draw it again', png: 'Save image', mp4: 'Save video', other: 'Another photo', think: 'Working out where each stroke goes', rec: 'Recording. It saves itself when the drawing is done', bad: 'That file could not be opened as an image', num: 'Strokes', dur: 'Length', no: 'This browser cannot record video. Try a recent Chrome, Edge or Safari' };
+const ZH = { think: '正在想每一笔落在哪里', rec: '正在录，画完自动保存', bad: '这个文件打不开，换一张图片试试', num: '笔数', dur: '时长', no: '这个浏览器不支持录视频，换成新版的 Chrome、Edge 或 Safari 就可以' };
+const en = !/^zh/i.test(navigator.language || 'zh'), tx = k => (en ? EN : ZH)[k] || k; if (en) { document.documentElement.lang = 'en'; document.title = 'yibi: any photo, drawn in pencil, stroke by stroke'; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = EN[e.dataset.t]; }); } document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', tx(e.dataset.a)));
+const $ = id => document.getElementById(id), cv = $('c'), cx = cv.getContext('2d', { willReadFrequently: true }), paper = makePaper(1), small = matchMedia('(max-width:600px)').matches, say = s => { $('say').textContent = s; };
+let src = null, look1 = null, job = null, run = 0, img = null, opt = { num: 60000, dur: 20 };
+
+// 手写的数字：每个数字就是一两笔
+const spl = (p, c, n = 9) => { const o = [], N = p.length, g = i => c ? p[(i + N) % N] : p[cl(i, 0, N - 1)]; for (let i = 0; i < (c ? N : N - 1); i++) { const [a, b, d, e] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(q => .5 * (2 * b[q] + (d[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * d[q] - e[q]) * t2 + (3 * b[q] - a[q] - 3 * d[q] + e[q]) * t3))); } } if (!c) o.push(p[N - 1]); return o; };
+const DIG = (() => { const S = (p, c) => { const q = spl(p, !!c, 9); return c ? [...q, q[0]] : q; }, oval = Array.from({ length: 12 }, (_, i) => [.31 + .205 * Math.cos(i / 12 * 6.2832 - 1.9), -.37 + .325 * Math.sin(i / 12 * 6.2832 - 1.9)]); return { 0: [.62, S(oval, 1)], 1: [.4, [[.08, -.57], [.24, -.72], [.245, 0]]], 2: [.58, [...S([[.1, -.54], [.15, -.68], [.3, -.725], [.45, -.64], [.43, -.46], [.29, -.25], [.09, -.02]]), [.5, -.03]]], 3: [.57, [...S([[.1, -.65], [.26, -.725], [.43, -.64], [.39, -.46], [.22, -.4]]), ...S([[.22, -.4], [.42, -.34], [.47, -.17], [.33, 0], [.08, -.07]])]], 4: [.6, [[.36, -.72], [.07, -.21], [.53, -.23]], [[.4, -.46], [.385, .02]]], 5: [.57, [[.46, -.71], [.16, -.7], [.12, -.41], ...S([[.12, -.41], [.29, -.46], [.46, -.34], [.45, -.13], [.29, 0], [.08, -.07]])]], 6: [.58, S([[.42, -.71], [.22, -.56], [.1, -.29], [.15, -.06], [.31, 0], [.47, -.12], [.44, -.32], [.28, -.4], [.12, -.27]])], 7: [.55, [[.07, -.7], [.48, -.7], [.22, .02]]], 8: [.59, S([[.29, -.4], [.13, -.52], [.15, -.67], [.3, -.725], [.45, -.66], [.45, -.52], [.29, -.4], [.11, -.26], [.12, -.07], [.29, 0], [.47, -.07], [.47, -.26]], 1)], 9: [.58, S([[.46, -.5], [.35, -.35], [.18, -.35], [.1, -.51], [.15, -.67], [.31, -.725], [.45, -.64], [.47, -.45], [.41, -.17], [.28, .02]])], ',': [.26, [[.14, -.04], [.15, .03], [.08, .14]]] }; })();
+function counter(n) { const s = Math.max(26, cv.width * .042), str = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','), x0 = s * .55, y0 = s * 1.28; let wd = 0; for (const c of str) wd += DIG[c][0] * s; cx.save(); cx.shadowColor = 'rgb(248,245,237)'; cx.shadowBlur = s * .3; cx.fillStyle = 'rgba(248,245,237,.9)'; cx.fillRect(x0 - s * .02, y0 - s * .82, wd + s * .02, s * .96); cx.shadowBlur = 0; cx.shadowColor = 'transparent'; cx.strokeStyle = 'rgba(30,30,34,.86)'; cx.lineWidth = s * .075; cx.lineCap = cx.lineJoin = 'round'; let x = x0; for (const c of str) { const [a, ...L] = DIG[c]; for (const l of L) { cx.beginPath(); l.forEach(([u, v], i) => cx[i ? 'lineTo' : 'moveTo'](x + u * s, y0 + v * s)); cx.stroke(); } x += a * s; } cx.restore(); }
+
+async function open(bmp) { document.body.classList.add('on'); src = bmp; const cap = small ? 900 : 1200, k = cap / Math.max(bmp.width, bmp.height), w = Math.round(bmp.width * k / 2) * 2, h = Math.round(bmp.height * k / 2) * 2; cv.width = w; cv.height = h; const t = new OffscreenCanvas(w, h), g = t.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h); look1 = look(g.getImageData(0, 0, w, h).data, w, h); img = cx.createImageData(w, h); job = null; await start(); }
+const busy = b => { for (const i of ['png', 'mp4', 'again']) $(i).disabled = b; };
+async function start(rec) { const id = ++run; busy(true); cx.fillStyle = '#f8f5ed'; cx.fillRect(0, 0, cv.width, cv.height); if (!job || job.total !== opt.num) { say(tx('think') + ' 0%'); await new Promise(r => setTimeout(r, 30)); const q = await plan(look1, { total: opt.num, paper }, async p => { if (id !== run) throw 0; say(tx('think') + ' ' + Math.round(p * 100) + '%'); await new Promise(r => setTimeout(r)); }).catch(e => { if (e !== 0) throw e; }); if (id !== run || !q) return; job = { ...q, total: opt.num }; }
+  const sh = new Sheet(job.PW, job.PH, paper, 64), { S, n } = job, dur = opt.dur; let at = 0, part = 0, t0 = performance.now(), out = null, done; busy(!!rec); say(rec ? tx('rec') : '');
+  if (rec) { const type = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.4d0033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)); if (!type || !cv.captureStream) { say(tx('no')); busy(false); rec = false; } else { const bits = []; out = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 14e6 }); out.ondataavailable = e => bits.push(e.data); done = new Promise(r => { out.onstop = () => { if (id === run) save(new Blob(bits, { type: type.split(';')[0] }), 'yibi.' + (type.includes('mp4') ? 'mp4' : 'webm')); r(); }; }); out.start(500); t0 = performance.now(); } }
+  const frame = () => { if (id !== run) { if (out && out.state !== 'inactive') out.stop(); return; } const t = (performance.now() - t0) / 1000, m = Math.min(n, pace(t - .4, dur, n)), k = Math.floor(m), f = m - k; if (k > at && part > 0) { sh.stroke(S, at * NF, 1, S, part); at++; part = 0; } const stop = performance.now() + 26; for (; at < k; at++) { sh.stroke(S, at * NF); if ((at & 255) === 0 && performance.now() > stop && at < k - 1) { at++; break; } } if (at === k && k < n && f > part) { sh.stroke(S, k * NF, f, S, part); part = f; } develop(sh, img.data); cx.putImageData(img, 0, 0); counter(Math.min(n, at + (part > 0 ? 1 : 0))); if (at < n || (out && t < dur + 2.2)) requestAnimationFrame(frame); else { if (out && out.state !== 'inactive') { out.stop(); done.then(() => say('')); } busy(false); } }; requestAnimationFrame(frame); }
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function take(f) { try { await open(await createImageBitmap(f)); } catch (e) { document.body.classList.remove('on'); alert(tx('bad')); } }
+const DEMO = '/*DEMO*/';
+$('pick').onclick = $('other').onclick = () => $('file').click(); $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); }; $('demo').onclick = async () => take(await (await fetch(DEMO)).blob());
+$('again').onclick = () => start(); $('mp4').onclick = () => start(true); $('png').onclick = () => { develop0(); cv.toBlob(b => { save(b, 'yibi.png'); counter(job.n); }); };
+function develop0() { const sh = new Sheet(job.PW, job.PH, paper, 64); for (let i = 0; i < job.n; i++) sh.stroke(job.S, i * NF); develop(sh, img.data); cx.putImageData(img, 0, 0); }
+for (const id of ['num', 'dur']) $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const x of $(id).children) x.setAttribute('aria-pressed', x === b); opt[id] = +b.dataset.v; if (look1) start(); };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); }); addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); }); addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) take(f); }); addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) take(f); });
+</script>
+</body>
+</html>

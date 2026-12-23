@@ -1,0 +1,3 @@
+// 把 src 里的几个文件拼成一个 index.html：下载这一个文件，双击就能用
+import fs from 'node:fs'; const D = import.meta.dirname, rd = f => fs.readFileSync(`${D}/src/${f}`, 'utf8'), strip = s => s.replace(/^import .*$/gm, '').replace(/^export (const|function|class|async function)/gm, '$1').replace(/^export \{.*$/gm, '');
+const demo = 'data:image/jpeg;base64,' + fs.readFileSync(`${D}/src/demo.jpg`).toString('base64'), html = rd('index.tpl.html').replace('/*CODE*/', () => strip(rd('pencil.js')) + '\n' + strip(rd('draw.js'))).replace('/*DEMO*/', demo); fs.writeFileSync(`${D}/index.html`, html); console.log('index.html', (html.length / 1024).toFixed(0) + ' KB');
