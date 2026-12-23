@@ -25,8 +25,8 @@
 
 | 001 水彩 | 002 一笔画 | 003 水粉绘本 | 004 铅笔素描 |
 |---|---|---|---|
-| [![水彩](img/001.jpg)](https://www.bilibili.com/video/BV1YRUHzREMj) | [![一笔画](img/002.jpg)](https://www.bilibili.com/video/BV19jUZz4EDQ) | [![水粉绘本](img/003.jpg)](https://www.bilibili.com/video/BV1pYSNzfE4Z) | [![铅笔素描](img/004.jpg)](004-pencil) |
-| [看片](https://www.bilibili.com/video/BV1YRUHzREMj) | [看片](https://www.bilibili.com/video/BV19jUZz4EDQ) | [看片](https://www.bilibili.com/video/BV1pYSNzfE4Z) | [代码和小工具](004-pencil) |
+| [![水彩](img/001.jpg)](https://www.bilibili.com/video/BV1YRUHzREMj) | [![一笔画](img/002.jpg)](https://www.bilibili.com/video/BV19jUZz4EDQ) | [![水粉绘本](img/003.jpg)](https://www.bilibili.com/video/BV1pYSNzfE4Z) | [![铅笔素描](img/004.jpg)](https://www.bilibili.com/video/BV1FyU2zzE1q) |
+| [看片](https://www.bilibili.com/video/BV1YRUHzREMj) | [看片](https://www.bilibili.com/video/BV19jUZz4EDQ) | [看片](https://www.bilibili.com/video/BV1pYSNzfE4Z) | [看片](https://www.bilibili.com/video/BV1FyU2zzE1q) · [代码和小工具](004-pencil) |
 
 004 那支铅笔是可以直接用的：打开 [这个网页](https://renhuai123.github.io/304-video-styles/004-pencil/)，放一张照片进去，它就一笔一笔画给你看，照片不会上传。
 
